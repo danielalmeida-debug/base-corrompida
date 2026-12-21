@@ -2,5 +2,8 @@
   "name": "contador-base-corrompida",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=18" }
-}d
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "redis": "^4.7.1"
+  }
+}
