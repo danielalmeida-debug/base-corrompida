@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Questor - Dias sem base corrompida</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --card: #171b24;
+      --card-2: #1e2430;
+      --text: #f4f4f5;
+      --muted: #9aa3b2;
+      --orange: #ff7a00;
+      --orange-soft: #ffa24d;
+      --orange-glow: rgba(255, 122, 0, .35);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(255,122,0,.18), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    /* faixa laranja no topo */
+    body::before {
+      content: "";
+      display: block;
+      height: 6px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-soft), var(--orange));
+    }
+
+    header { text-align: center; padding: 32px 16px 8px; }
+    .brand {
+      margin: 0;
+      font-size: clamp(2.6rem, 9vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: -.02em;
+      line-height: 1;
+    }
+    .brand span { color: var(--orange); }
+    .brand-line {
+      width: 90px; height: 5px; border-radius: 3px;
+      background: var(--orange);
+      margin: 14px auto 12px;
+      box-shadow: 0 0 18px var(--orange-glow);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr;
+      align-items: center;
+    }
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: 1fr 1.25fr 1fr; }
+    }
+
+    /* cartões das imagens */
+    figure {
+      margin: 0;
+      background: var(--card-2);
+      border: 2px solid var(--orange);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0,0,0,.45), 0 0 0 4px rgba(255,122,0,.08);
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    .fig-rabbit img { max-height: 520px; object-fit: cover; object-position: center top; }
+    @media (min-width: 960px) {
+      .fig-rabbit { transform: rotate(-2deg); }
+      .fig-office { transform: rotate(2deg); }
+    }
+
+    /* cartão do contador */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--orange);
+      border-radius: 24px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 40px var(--orange-glow);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .count {
+      font-size: clamp(5.5rem, 22vw, 9.5rem);
+      font-weight: 900;
+      line-height: 1;
+      margin: 10px 0 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--orange);
+      text-shadow: 0 0 30px var(--orange-glow);
+    }
+    .count.zero { color: var(--danger); text-shadow: 0 0 30px rgba(239,68,68,.4); }
+    .count.bump { animation: bump .5s ease; }
+    @keyframes bump {
+      0% { transform: scale(1); } 30% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); }
+    }
+    .label { font-size: 1.15rem; color: var(--text); margin-bottom: 22px; }
+
+    /* recorde e sequência anterior */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 0 0 26px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid rgba(255,122,0,.45);
+      border-radius: 14px;
+      padding: 12px 10px;
+    }
+    .stat .k {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+    }
+    .stat .v {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--orange-soft);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .stat .u { font-size: .8rem; color: var(--muted); }
+    .stat.record { border-color: var(--orange); box-shadow: 0 0 18px rgba(255,122,0,.18); }
+    .stat.record.live .v { color: var(--orange); }
+    .badge {
+      display: none;
+      margin-top: 4px;
+      font-size: .7rem;
+      font-weight: 700;
+      color: #1a1004;
+      background: var(--orange);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .stat.record.live .badge { display: inline-block; }
+
+    button {
+      background: var(--orange);
+      color: #1a1004;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 26px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b85600, 0 12px 24px var(--orange-glow);
+      transition: transform .08s, box-shadow .08s, filter .2s;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(4px); box-shadow: 0 2px 0 #b85600, 0 6px 14px var(--orange-glow); }
+    button:disabled { opacity: .5; cursor: wait; }
+
+    .info { margin-top: 26px; font-size: .85rem; color: var(--muted); }
+    .warn { margin-top: 8px; font-size: .75rem; color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="brand">Quest<span>or</span></h1>
+    <div class="brand-line"></div>
+    <p class="subtitle">Suporte de Banco de Dados</p>
+  </header>
+
+  <div class="layout">
+    <figure class="fig-rabbit">
+      <img src="images/coelho.jpg" alt="Coelho branco olhando para um relógio de bolso" />
+    </figure>
+
+    <main class="card">
+      <h2>Sem base corrompida há</h2>
+      <div id="count" class="count">–</div>
+      <div id="label" class="label">dias</div>
+
+      <div class="stats">
+        <div id="recordBox" class="stat record">
+          <div class="k">🏆 Recorde</div>
+          <div class="v" id="record">–</div>
+          <div class="u" id="recordUnit">dias</div>
+          <span class="badge">em andamento!</span>
+        </div>
+        <div class="stat">
+          <div class="k">Sequência anterior</div>
+          <div class="v" id="prev">–</div>
+          <div class="u" id="prevUnit">dias</div>
+        </div>
+      </div>
+
+      <button id="reset" disabled>Apareceu uma base corrompida — zerar</button>
+      <div id="info" class="info"></div>
+      <div id="warn" class="warn"></div>
+    </main>
+
+    <figure class="fig-office">
+      <img src="images/escritorio.jpg" alt="Equipe reunida em volta de um computador, olhando a tela" />
+    </figure>
+  </div>
+
+  <script>
+    const countEl = document.getElementById("count");
+    const labelEl = document.getElementById("label");
+    const recordEl = document.getElementById("record");
+    const recordUnitEl = document.getElementById("recordUnit");
+    const recordBoxEl = document.getElementById("recordBox");
+    const prevEl = document.getElementById("prev");
+    const prevUnitEl = document.getElementById("prevUnit");
+    const infoEl = document.getElementById("info");
+    const warnEl = document.getElementById("warn");
+    const btn = document.getElementById("reset");
+
+    // Tudo vem do banco de dados (via /api/counter). Nada é guardado no navegador.
+    let lastReset = null;      // ISO string
+    let record = 0;            // maior sequência já registrada (sem contar a atual)
+    let previous = null;       // duração da última sequência encerrada
+    let errorMsg = "";         // preenchido quando o banco não responde
+
+    // Dias contados no horário de Brasília (UTC-3), igual ao servidor.
+    const TZ_OFFSET_MS = 3 * 3600 * 1000;
+    const dayNumber = (ms) => Math.floor((ms - TZ_OFFSET_MS) / 86400000);
+    function daysSince(iso) {
+      return Math.max(0, dayNumber(Date.now()) - dayNumber(Date.parse(iso)));
+    }
+
+    const plural = (n) => (n === 1 ? "dia" : "dias");
+
+    function applyState(s) {
+      lastReset = s.lastReset;
+      record = Number(s.record) || 0;
+      previous = s.previous == null ? null : Number(s.previous);
+      errorMsg = "";
+    }
+
+    function errorText(status) {
+      return status === 503
+        ? "Banco de dados não configurado. Conecte o Upstash Redis ao projeto na Vercel (Storage) e faça um Redeploy."
+        : "Não foi possível acessar o banco de dados. Tente novamente em instantes.";
+    }
+
+    function render(animate) {
+      warnEl.textContent = errorMsg;
+      btn.disabled = !!errorMsg || !lastReset;
+
+      if (!lastReset) {
+        countEl.textContent = "–";
+        countEl.classList.remove("zero");
+        infoEl.textContent = "";
+        return;
+      }
+
+      const d = daysSince(lastReset);
+      countEl.textContent = d;
+      countEl.classList.toggle("zero", d === 0);
+      labelEl.textContent = plural(d);
+
+      // o recorde considera também a sequência em andamento
+      const shownRecord = Math.max(record, d);
+      recordEl.textContent = shownRecord;
+      recordUnitEl.textContent = plural(shownRecord);
+      recordBoxEl.classList.toggle("live", d > 0 && d >= record);
+
+      prevEl.textContent = previous == null ? "–" : previous;
+      prevUnitEl.textContent = previous == null ? "" : plural(previous);
+
+      infoEl.textContent = "Último registro: " +
+        new Date(lastReset).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+      if (animate) {
+        countEl.classList.remove("bump");
+        void countEl.offsetWidth;
+        countEl.classList.add("bump");
+      }
+    }
+
+    async function load() {
+      try {
+        const r = await fetch("/api/counter", { cache: "no-store" });
+        if (!r.ok) { errorMsg = errorText(r.status); render(); return; }
+        applyState(await r.json());
+      } catch {
+        errorMsg = errorText(0);
+      }
+      render();
+    }
+
+    async function reset() {
+      const d = lastReset ? daysSince(lastReset) : 0;
+      const msg = d > 0
+        ? `Confirma que apareceu uma base corrompida?\nSerão registrados ${d} ${plural(d)} nesta sequência e o contador volta para 0.`
+        : "Confirma que apareceu uma base corrompida? O contador volta para 0.";
+      if (!confirm(msg)) return;
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/counter", { method: "POST" });
+        if (!r.ok) throw new Error(String(r.status));
+        applyState(await r.json());
+        render(true);
+      } catch {
+        alert("Não foi possível salvar no banco de dados. Nada foi alterado. Tente novamente.");
+        await load();
+      }
+    }
+
+    btn.addEventListener("click", reset);
+    load();
+    setInterval(() => render(), 60000);          // vira o dia sozinho à meia-noite
+    setInterval(load, 5 * 60000);                // atualiza com o que outras pessoas registraram
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  </script>
+</body>
+</html>
